@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Agent Toolbox — 按 plugins.json 里钉住的 commit 拉取源码
+# Agent Toolbox — 按 plugins.tsv 里钉住的 commit 拉取源码
 #
 # 用法：
 #   ./install.sh                 拉全部到 ./plugins/
@@ -7,10 +7,12 @@
 #   ./install.sh --only rea,humanizer
 #   ./install.sh --dir ~/tools   换个落地目录
 #   ./install.sh --refetch       已存在也重新拉
+#
+# 只依赖 bash 3.2+ 与 git，不需要 python/node。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MANIFEST="$ROOT/plugins.json"
+MANIFEST="$ROOT/plugins.tsv"
 DEST="${TOOLBOX_PLUGINS_DIR:-$ROOT/plugins}"
 ONLY=""
 LIST=0
@@ -29,7 +31,7 @@ while [ $# -gt 0 ]; do
       DEST="$2"; shift ;;
     --refetch) REFETCH=1 ;;
     -h|--help)
-      sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
       exit 0 ;;
     *) die "未知参数：$1（--help 看用法）" ;;
   esac
@@ -37,24 +39,13 @@ while [ $# -gt 0 ]; do
 done
 
 [ -f "$MANIFEST" ] || die "找不到清单：$MANIFEST"
-command -v python3 >/dev/null 2>&1 || die "需要 python3 来解析 plugins.json"
 command -v git >/dev/null 2>&1 || die "需要 git"
 
-ROWS="$(python3 - "$MANIFEST" <<'PY'
-import json, sys
-with open(sys.argv[1], encoding="utf-8") as f:
-    data = json.load(f)
-for p in data["plugins"]:
-    print("\t".join([p["id"], p["repo"], p["commit"], p["branch"], p["name"], p["license"]]))
-PY
-)"
-
 if [ "$LIST" -eq 1 ]; then
-  printf '%-18s %-28s %-14s %-12s %s\n' ID REPO COMMIT LICENSE NAME
-  while IFS=$'\t' read -r id repo sha branch name lic; do
+  while IFS=$'\t' read -r id rank repo sha branch name lic summary; do
     [ -n "$id" ] || continue
-    printf '%-18s %-28s %-14s %-12s %s\n' "$id" "$repo" "${sha:0:12}" "$lic" "$name"
-  done <<< "$ROWS"
+    printf '%-18s %-32s %-12s %-12s %s\n' "$id" "$repo" "${sha:0:12}" "$lic" "$name"
+  done < "$MANIFEST"
   exit 0
 fi
 
@@ -64,8 +55,11 @@ case "$DEST" in
 esac
 mkdir -p "$DEST"
 
-ok=0; skipped=0; failed=0
-while IFS=$'\t' read -r id repo sha branch name lic; do
+ok=0
+skipped=0
+failed=0
+
+while IFS=$'\t' read -r id rank repo sha branch name lic summary; do
   [ -n "$id" ] || continue
   if [ -n "$ONLY" ]; then
     case ",$ONLY," in
@@ -86,16 +80,25 @@ while IFS=$'\t' read -r id repo sha branch name lic; do
   rm -rf "$target"
   mkdir -p "$target"
 
+  got=""
   if git init -q "$target" 2>/dev/null && \
-     git -C "$target" remote add origin "https://github.com/$repo.git" 2>/dev/null && \
-     { git -C "$target" fetch -q --depth 1 origin "$sha" 2>/dev/null || \
-       git -C "$target" fetch -q --depth 1 origin "$branch" 2>/dev/null; } && \
-     git -C "$target" checkout -q FETCH_HEAD 2>/dev/null; then
-    got="$(git -C "$target" rev-parse HEAD 2>/dev/null || echo '?')"
+     git -C "$target" remote add origin "https://github.com/$repo.git" 2>/dev/null; then
+    if git -C "$target" fetch -q --depth 1 origin "$sha" 2>/dev/null && \
+       git -C "$target" checkout -q FETCH_HEAD 2>/dev/null; then
+      got="$(git -C "$target" rev-parse HEAD 2>/dev/null || true)"
+    fi
+    if [ "$got" != "$sha" ] && \
+       git -C "$target" fetch -q --depth 1 origin "$branch" 2>/dev/null && \
+       git -C "$target" checkout -q FETCH_HEAD 2>/dev/null; then
+      got="$(git -C "$target" rev-parse HEAD 2>/dev/null || true)"
+    fi
+  fi
+
+  if [ -n "$got" ]; then
     if [ "$got" = "$sha" ]; then
       printf '     ok  %s\n' "${sha:0:12}"
     else
-      printf '     ok  %s（上游已前移，清单仍钉 %s）\n' "${got:0:12}" "${sha:0:12}"
+      printf '     ok  %s（上游已前移，清单钉的是 %s）\n' "${got:0:12}" "${sha:0:12}"
     fi
     ok=$((ok + 1))
   else
@@ -103,7 +106,7 @@ while IFS=$'\t' read -r id repo sha branch name lic; do
     rm -rf "$target"
     failed=$((failed + 1))
   fi
-done <<< "$ROWS"
+done < "$MANIFEST"
 
 printf '\n完成：新拉 %d 个，已存在 %d 个，失败 %d 个 → %s\n' "$ok" "$skipped" "$failed" "$DEST"
 if [ -f "$ROOT/mcp.example.json" ]; then
