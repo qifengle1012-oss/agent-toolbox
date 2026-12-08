@@ -1,0 +1,12 @@
+cli-anything	月7	HKUDS/CLI-Anything	34f519533bc175d2fe287ab8316b0dd99bb9cc43	main	CLI-Anything Hub	Apache-2.0	把任何软件包成 CLI，让 agent 直接操作
+sculta	月8	wrong-nebula/sculta	afcc929145b9e225f439472562b7a4cecd4c4e9e	main	sculta	GPL-3.0	1.2 MB 纯 Rust 无头 Blender，给 agent 做 3D 建模
+humanizer	月9	blader/humanizer	a32f24407364c74c812b43c15926d638bee1e072	main	humanizer	MIT	去掉 AI 文风，让文字像人写的
+ffmpeg-skill	月10	kajisho5/ffmpeg-skill	f282621d55f25e8ded02afb369e7b996918b6854	main	ffmpeg-skill	MIT	41 个本地 FFmpeg 剪辑工具接进 AI 编程代理
+android-ad-cleaner	周01	rddmwmddr/android-ad-cleaner	730f8df696a988883c778733508f94b7673451c1	main	手机去广告	MIT	关掉国产安卓的广告、热搜、资讯推荐和营销推送
+cleanyourtv	周02	Gathin23/cleanyourtv	e48b61303a96f5b1af30b9b879355d3d8863c72a	main	CleanYourTV	NOASSERTION	给安卓电视去广告，换成 Apple TV 式桌面
+word-atlas	周03	designfuchen/word-atlas	d28dfe0bdd98b2ee75a311089ced5ddaca2377c6	main	词光 Word Atlas	MIT	每个单词配一幅画的雅思背词站，7298 词 + FSRS 复习
+voicestudio	周04	debpalash/VoiceStudio	6869d8b68cc22b21c859914eefb4bd9b74b84ec4	main	VoiceStudio	AGPL-3.0	装在自己电脑上的 ElevenLabs：克隆、配音、转写，646 语言
+cindy	周05	makecindy/cindy	b967caff0f3eb70af8853abc9c9ea5f697497c07	main	Cindy	Apache-2.0	开箱即用的 AI 助理，手机上能接着电脑的活干
+huashu-design	周06	alchaincyf/huashu-design	a57cad3f11bbe0e6e32fc2900675c3cab9b1634a	master	Huashu Design	MIT	一句话出网页、原型、可编辑 PPTX、信息图
+deeptutor	周07	HKUDS/DeepTutor	2f3eada2f7e756d8ff1efa0045722357b6ecd3a6	main	DeepTutor	Apache-2.0	把学习资料变成会出题的 AI 私教
+rea	周08	morluto/rea	617be956e5cdf0bb250dc91f10c6eceeb3fa904d	main	REA	MIT	让 AI 拆解任何软件，看懂功能怎么实现
