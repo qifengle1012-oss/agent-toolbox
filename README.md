@@ -2,7 +2,7 @@
 
 把 GitHub 热榜上真正用得上的 AI Agent 工具收进一个仓库：一张表看清每个项目是干什么的、怎么装、怎么接进 Claude / ChatGPT。
 
-收录 **12 个**项目，每个都钉死了 commit（见 [`plugins.json`](./plugins.json)）。仓库本身只存清单和脚本，源码在跑 `./install.sh` 时才按需拉到 `plugins/`。
+收录 **12 个**项目，每个都钉死了 commit（见 [`plugins.tsv`](./plugins.tsv)）。仓库本身只存清单和脚本，源码在跑 `./install.sh` 时才按需拉到 `plugins/`。
 
 > 来源：GitHub 月榜 2026-12 第 7–10 名 + VISLI 周榜 2026.10.19–10.25。★ 与描述均采集于 2026-12-09，仅供选型参考。
 
@@ -17,6 +17,8 @@ cd agent-toolbox
 ./install.sh --only rea,humanizer
 ./install.sh --dir ~/tools   # 换个落地目录
 ```
+
+安装脚本只依赖 bash + git（不需要 python / node），每个项目用 `git fetch --depth 1 <commit>` 浅克隆，不会拉整段历史。
 
 想直接装成 agent 技能（Claude Code / Codex / Cursor 通用）：
 
@@ -72,7 +74,7 @@ agent-toolbox/
 ├── README.md           # 你正在读的索引
 ├── AGENTS.md           # 给 AI agent 的说明书（装什么、别碰什么）
 ├── CLAUDE.md           # 指向 AGENTS.md 的短入口
-├── plugins.json        # 清单：id / repo / commit / install / license
+├── plugins.tsv         # 清单：id / rank / repo / commit / branch / name / license / summary
 ├── install.sh          # 按清单浅克隆到 plugins/
 ├── install-skills.sh   # 把 skill 类项目装进本机 agent
 ├── mcp.example.json    # MCP 客户端配置样例
@@ -94,4 +96,4 @@ agent-toolbox/
 ./install.sh --refetch   # 重新按清单拉
 ```
 
-想换版本，就改 `plugins.json` 里对应项目的 `commit`，再 `./install.sh --only <id> --refetch`。
+想换版本，就改 `plugins.tsv` 里对应项目的 `commit`，再 `./install.sh --only <id> --refetch`。
