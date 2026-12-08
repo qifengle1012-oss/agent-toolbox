@@ -5,7 +5,7 @@
 ## 当用户说“把这些装上 / 帮我配好”
 
 1. 先 `./install.sh --list` 看清单，确认是全装还是 `--only a,b` 挑几个（全装可能几个 GB）。
-2. 运行 `./install.sh`。源码落在 `plugins/<id>`，按 `plugins.json` 钉的 commit 浅克隆。
+2. 运行 `./install.sh`。源码落在 `plugins/<id>`，按 `plugins.tsv` 钉的 commit 浅克隆。
 3. 问用户要不要装成 agent 技能：要则 `./install-skills.sh`（会写 `~/.claude`、`~/.codex`、`~/.cursor`）。
 4. 需要 MCP 的（sculta / ffmpeg-skill / REA），按 `mcp.example.json` 或各自 README 注册到用户用的客户端。
 5. 涉及改设备状态的步骤（见下表），先说明再让用户确认，不要替用户直接执行。
@@ -25,9 +25,9 @@
 
 ## 清单在哪
 
-- `plugins.json`：`id / rank / repo / commit / branch / kind / summary / install / license / stars`。
+- `plugins.tsv`：Tab 分隔，列顺序 `id / rank / repo / commit / branch / name / license / summary`。这是唯一来源，安装脚本零依赖（bash + git）。
 - 升级某项目：改它的 `commit`，再 `./install.sh --only <id> --refetch`。
-- `install` 字段是给人看的原始命令；`install.sh` 只负责拉源码，不执行第三方安装命令。
+- README 里的表格是给人看的摘要；命令以 `plugins.tsv` 为准。
 
 ## 约定
 
